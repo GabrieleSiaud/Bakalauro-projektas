@@ -32,7 +32,6 @@ function Login() {
 
             const data = await response.json();
 
-            // Nukreipiame pagal naudotojo rolę
             if (data.role === "mokinys") {
                 navigate("/student");
             }

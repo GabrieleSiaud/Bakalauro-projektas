@@ -29,25 +29,21 @@ type TestReadQuestion struct {
 	Taskai     int    `json:"taskai"`
 }
 
-// Mokinio pateikiamas atsakymas
 type StudentAnswer struct {
 	KlausimoID int64  `json:"klausimo_id"`
 	Variantas  string `json:"variantas"`
 }
 
-// Atsakymų pateikimo užklausa
 type SubmitTestRequest struct {
 	Atsakymai []StudentAnswer `json:"atsakymai"`
 }
 
-// Testo rezultatas
 type TestResult struct {
 	SurinktiTaskai int    `json:"surinkti_taskai"`
 	MaxTaskai      int    `json:"max_taskai"`
 	Statusas       string `json:"statusas"`
 }
 
-// Patikrinama, ar prisijungęs naudotojas yra mokinys
 func (h *Handler) checkStudent(r *http.Request) (int, error) {
 	userID, err := h.getTeacherID(r)
 	if err != nil {
@@ -73,7 +69,6 @@ func (h *Handler) checkStudent(r *http.Request) (int, error) {
 	return userID, nil
 }
 
-// Gaunami visi mokytojų sukurti testai
 func (h *Handler) GetTests(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodGet {
@@ -147,7 +142,6 @@ ORDER BY t.id DESC
 	json.NewEncoder(w).Encode(testai)
 }
 
-// Gaunami pasirinkto testo klausimai
 func (h *Handler) GetTestQuestions(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodGet {
@@ -169,7 +163,6 @@ func (h *Handler) GetTestQuestions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Tikrinama, ar testas priklauso mokytojo pamokai
 	var exists bool
 
 	err = h.DB.QueryRow(
@@ -253,7 +246,6 @@ WHERE t.id = $1 AND n.role = 'mokytojas'
 	})
 }
 
-// Išsaugomi mokinio atsakymai ir apskaičiuojamas rezultatas
 func (h *Handler) SubmitTest(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodPost {
@@ -287,7 +279,6 @@ func (h *Handler) SubmitTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Pradedama duomenų bazės transakcija
 	tx, err := h.DB.Begin(r.Context())
 
 	if err != nil {
@@ -298,7 +289,6 @@ func (h *Handler) SubmitTest(w http.ResponseWriter, r *http.Request) {
 
 	defer tx.Rollback(r.Context())
 
-	// Patikrinama, ar testas egzistuoja
 	var exists bool
 
 	err = tx.QueryRow(
@@ -320,7 +310,6 @@ WHERE t.id = $1 AND n.role = 'mokytojas'
 		return
 	}
 
-	// Gaunami visi testo klausimai ir teisingi atsakymai
 	rows, err := tx.Query(
 		r.Context(),
 		`
@@ -384,7 +373,6 @@ FOR UPDATE
 		return
 	}
 
-	// Tikrinami mokinio atsakymai
 	surinktiTaskai := 0
 	ivestiAtsakymai := make(map[int64]bool)
 
@@ -411,14 +399,12 @@ FOR UPDATE
 		}
 	}
 
-	// Nustatomas testo statusas (išlaikytas nuo 50 %)
 	statusas := "neišlaikyta"
 
 	if surinktiTaskai*100 >= maxTaskai*50 {
 		statusas = "išlaikyta"
 	}
 
-	// Sukuriamas naujas testo bandymas
 	var bandymoID int64
 
 	err = tx.QueryRow(
@@ -442,7 +428,6 @@ RETURNING id
 		return
 	}
 
-	// Išsaugomi visi mokinio atsakymai
 	for _, ats := range req.Atsakymai {
 
 		_, err = tx.Exec(
@@ -464,7 +449,6 @@ VALUES ($1, $2, $3)
 		}
 	}
 
-	// Patvirtinama transakcija
 	if err := tx.Commit(r.Context()); err != nil {
 		log.Println("TRANSAKCIJOS PATVIRTINIMO KLAIDA:", err)
 		testError(w, http.StatusInternalServerError, "Nepavyko pateikti testo")
@@ -481,7 +465,6 @@ VALUES ($1, $2, $3)
 	})
 }
 
-// Iš URL paimamas testo ID
 func getTestID(r *http.Request, submit bool) (int64, error) {
 
 	path := strings.TrimPrefix(r.URL.Path, "/api/tests/")

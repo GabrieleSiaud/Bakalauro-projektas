@@ -25,7 +25,6 @@ type TeacherContentResponse struct {
 	Testai   []TeacherTestItem   `json:"testai"`
 }
 
-// PRISIJUNGUSIO MOKYTOJO TEORIJA IR TESTAI (profilio puslapiui)
 func (h *Handler) GetTeacherContent(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodGet {
@@ -49,13 +48,11 @@ func (h *Handler) GetTeacherContent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// tušti masyvai, kad JSON būtų [] o ne null
 	result := TeacherContentResponse{
 		Teorijos: []TeacherTheoryItem{},
 		Testai:   []TeacherTestItem{},
 	}
 
-	// TEORIJA
 	teorijaRows, err := h.DB.Query(
 		r.Context(),
 		`SELECT t.id, p.dalykas, p.pavadinimas
@@ -106,7 +103,6 @@ func (h *Handler) GetTeacherContent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// TESTAI
 	testaiRows, err := h.DB.Query(
 		r.Context(),
 		`SELECT t.id,

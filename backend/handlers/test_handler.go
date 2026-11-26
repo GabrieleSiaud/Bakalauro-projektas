@@ -24,7 +24,6 @@ type CreateTestRequest struct {
 	Klausimai   []TestQuestion `json:"klausimai"`
 }
 
-// JSON klaidų grąžinimas frontend puslapiui
 func testError(w http.ResponseWriter, status int, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -34,10 +33,8 @@ func testError(w http.ResponseWriter, status int, message string) {
 	})
 }
 
-// TESTO SUKŪRIMAS
 func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 
-	// Tikriname HTTP metodą
 	if r.Method != http.MethodPost {
 		testError(
 			w,
@@ -47,7 +44,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Tikriname prisijungusį mokytoją
 	mokytojoID, err := h.getTeacherID(r)
 	if err != nil {
 		log.Println("MOKYTOJO ID KLAIDA:", err)
@@ -60,7 +56,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Tikriname naudotojo rolę
 	var role string
 
 	err = h.DB.QueryRow(
@@ -89,7 +84,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Nuskaitome JSON duomenis
 	var req CreateTestRequest
 
 	decoder := json.NewDecoder(r.Body)
@@ -107,7 +101,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Tikriname pagrindinius laukus
 	req.Dalykas = strings.TrimSpace(req.Dalykas)
 	req.Pavadinimas = strings.TrimSpace(req.Pavadinimas)
 	req.Aprasymas = strings.TrimSpace(req.Aprasymas)
@@ -133,7 +126,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Tikriname klausimus ir atsakymus
 	for i := range req.Klausimai {
 		k := &req.Klausimai[i]
 
@@ -181,7 +173,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Pradedame duomenų bazės transakciją
 	tx, err := h.DB.Begin(r.Context())
 	if err != nil {
 		log.Println("TRANSAKCIJOS PRADŽIOS KLAIDA:", err)
@@ -196,7 +187,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 
 	defer tx.Rollback(r.Context())
 
-	// Ieškome šio mokytojo pamokos pagal pasirinktą dalyką (0 = nerasta)
 	var pamokosID int64
 
 	err = tx.QueryRow(
@@ -228,7 +218,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Jei tokios pamokos dar nėra – įrašome ją į duomenų bazę
 	if pamokosID == 0 {
 		err = tx.QueryRow(
 			r.Context(),
@@ -251,7 +240,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Sukuriame testą
 	var testoID int64
 
 	err = tx.QueryRow(
@@ -275,7 +263,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Išsaugome visus testo klausimus
 	for _, k := range req.Klausimai {
 
 		_, err = tx.Exec(
@@ -314,7 +301,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Patvirtiname transakciją
 	err = tx.Commit(r.Context())
 
 	if err != nil {
@@ -333,7 +319,6 @@ func (h *Handler) CreateTest(w http.ResponseWriter, r *http.Request) {
 	log.Println("Testo ID:", testoID)
 	log.Println("Mokytojo ID:", mokytojoID)
 
-	// Grąžiname sėkmingą atsakymą
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 

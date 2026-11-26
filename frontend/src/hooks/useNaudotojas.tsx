@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-// Naudotojo duomenų struktūra
 export interface Naudotojas {
     id: number;
     vardas: string;
@@ -10,8 +9,6 @@ export interface Naudotojas {
     role: string;
 }
 
-// nukreiptiJeiNeprisijunges = true  -> neprisijungęs siunčiamas į /login
-// nukreiptiJeiNeprisijunges = false -> tinka viešiems puslapiams (naudotojas tiesiog lieka null)
 export function useNaudotojas(nukreiptiJeiNeprisijunges = true) {
 
     const navigate = useNavigate();
@@ -30,8 +27,6 @@ export function useNaudotojas(nukreiptiJeiNeprisijunges = true) {
                     credentials: "include",
                     signal: controller.signal
                 });
-
-                // Neprisijungęs naudotojas
                 if (response.status === 401) {
                     if (nukreiptiJeiNeprisijunges) {
                         navigate("/login");
@@ -47,7 +42,6 @@ export function useNaudotojas(nukreiptiJeiNeprisijunges = true) {
                 setNaudotojas(data);
 
             } catch (error) {
-                // Atšaukta užklausa (React StrictMode) – ne klaida
                 if (error instanceof DOMException && error.name === "AbortError") {
                     return;
                 }

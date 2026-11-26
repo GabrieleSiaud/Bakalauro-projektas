@@ -41,7 +41,6 @@ function TestRead() {
     const [klaida, setKlaida] = useState("");
     const [pateikiama, setPateikiama] = useState(false);
 
-    // Gaunami visi mokytojų sukurti testai
     useEffect(() => {
         const gautiTestus = async () => {
             try {
@@ -67,7 +66,6 @@ function TestRead() {
         gautiTestus();
     }, []);
 
-    // Dalykai, pagal kuriuos galima filtruoti
     const dalykai = [
         "Visi",
         "Matematika",
@@ -85,7 +83,6 @@ function TestRead() {
         testas.dalykas === pasirinktasDalykas
     );
 
-    // Atidaromas pasirinktas testas
     const atidarytiTesta = async (testas: Testas) => {
         setKlaida("");
         setRezultatas(null);
@@ -114,7 +111,6 @@ function TestRead() {
         }
     };
 
-    // Pasirenkamas atsakymas
     const pasirinktiAtsakyma = (klausimoId: number, variantas: string) => {
         setAtsakymai((ankstesni) => ({
             ...ankstesni,
@@ -122,7 +118,6 @@ function TestRead() {
         }));
     };
 
-    // Pateikiamas testas
     const pateiktiTesta = async () => {
         if (!pasirinktasTestas) return;
 

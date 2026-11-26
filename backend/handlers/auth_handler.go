@@ -133,7 +133,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.SetCookie(w, &http.Cookie{
-		Name:     "auth_token", // toks pat vardas kaip Me handleryje
+		Name:     "auth_token",
 		Value:    tokenString,
 		Path:     "/",
 		HttpOnly: true,
@@ -146,7 +146,6 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"role": role})
 }
 
-// Mokytojo ID gavimas iš JWT slapuko
 func (h *Handler) getTeacherID(r *http.Request) (int, error) {
 	cookie, err := r.Cookie("auth_token")
 	if err != nil {

@@ -25,8 +25,6 @@ function TheoryRead() {
     const [klaida, setKlaida] = useState("");
     const [pasirinktasDalykas, setPasirinktasDalykas] =
         useState("Visi");
-
-    // Gaunama teorinė medžiaga
     useEffect(() => {
         const gautiTeorija = async () => {
             try {
@@ -58,7 +56,6 @@ function TheoryRead() {
         }
     }, [naudotojas]);
 
-    // Dalykai, pagal kuriuos galima filtruoti
     const dalykai = [
         "Visi",
         "Matematika",
@@ -71,7 +68,6 @@ function TheoryRead() {
         "Chemija"
     ];
 
-    // Filtruojama teorinė medžiaga
     const filtruotosTeorijos = teorijos.filter((teorija) =>
         pasirinktasDalykas === "Visi" ||
         teorija.dalykas === pasirinktasDalykas
@@ -126,7 +122,6 @@ function TheoryRead() {
 
                 <section className="theory-container">
                     {pasirinktaTeorija ? (
-                        // Atidarytos teorijos vaizdas
                         <div className="theory-full">
                             <button
                                 className="theory-back"
@@ -149,13 +144,11 @@ function TheoryRead() {
                             </div>
                         </div>
                     ) : (
-                        // Teorijų sąrašo vaizdas
                         <>
                             <h1 className="read-title">
                                 Teorinė medžiaga
                             </h1>
 
-                            {/* Filtravimas – toks pats kaip TestRead */}
                             <div className="theory-filters">
                                 <span>Filtruoti pagal dalyką:</span>
 

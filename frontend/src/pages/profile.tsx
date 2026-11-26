@@ -40,8 +40,6 @@ const mutedStyle = {
 
 function Profile() {
     const { naudotojas, kraunama, klaida } = useNaudotojas();
-
-    // MOKYTOJO SUKURTA TEORIJA IR TESTAI
     const [turinys, setTurinys] = useState<MokytojoTurinys>({
         teorijos: [],
         testai: []
@@ -50,8 +48,6 @@ function Profile() {
     const [turinioKlaida, setTurinioKlaida] = useState("");
 
     const role = naudotojas?.role;
-
-    // Hook'ai turi būti prieš bet kokį "return", todėl role tikriname viduje
     useEffect(() => {
         if (!role || !["mokytojas", "teacher"].includes(role.toLowerCase())) {
             return;

@@ -16,7 +16,6 @@ import (
 	"github.com/ledongthuc/pdf"
 )
 
-// JSON klaidų grąžinimas frontend puslapiui
 func theoryError(w http.ResponseWriter, status int, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -26,7 +25,6 @@ func theoryError(w http.ResponseWriter, status int, message string) {
 	})
 }
 
-// Teksto ištraukimas iš TXT, PDF ir DOCX failų
 func extractTheoryText(fileHeader *multipart.FileHeader) (string, error) {
 	file, err := fileHeader.Open()
 	if err != nil {

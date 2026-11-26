@@ -12,7 +12,6 @@ interface Question {
     taskai: number;
 }
 
-// PAMOKŲ SĄRAŠAS (toks pat kaip TheoryCreate.tsx)
 const pamokos = [
     "Matematika",
     "Informatika",
@@ -44,7 +43,6 @@ function TestCreate() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
-    // PRIDĖTI KLAUSIMĄ
     const addQuestion = () => {
         setQuestions(prev => [
             ...prev,
@@ -52,14 +50,12 @@ function TestCreate() {
         ]);
     };
 
-    // PAŠALINTI KLAUSIMĄ
     const removeQuestion = (id: number) => {
         setQuestions(prev =>
             prev.filter(q => q.id !== id)
         );
     };
 
-    // KEISTI KLAUSIMO TEKSTĄ
     const updateQuestion = (id: number, text: string) => {
         setQuestions(prev =>
             prev.map(q =>
@@ -68,7 +64,6 @@ function TestCreate() {
         );
     };
 
-    // KEISTI ATSAKYMĄ
     const updateAnswer = (
         questionId: number,
         answerIndex: number,
@@ -88,7 +83,6 @@ function TestCreate() {
         );
     };
 
-    // PASIRINKTI TEISINGĄ ATSAKYMĄ
     const setCorrectAnswer = (
         questionId: number,
         answerIndex: number
@@ -102,7 +96,6 @@ function TestCreate() {
         );
     };
 
-    // KEISTI KLAUSIMO TAŠKUS
     const updatePoints = (id: number, taskai: number) => {
         setQuestions(prev =>
             prev.map(q =>
@@ -111,7 +104,6 @@ function TestCreate() {
         );
     };
 
-    // IŠSAUGOTI TESTĄ
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError("");
@@ -212,7 +204,6 @@ function TestCreate() {
                 confirmButtonColor: "#8E3EE6"
             });
 
-            // IŠVALOME FORMĄ
             setPamoka("");
             setTitle("");
             setDescription("");
@@ -280,7 +271,6 @@ function TestCreate() {
                             </p>
                         </div>
 
-                        {/* PAMOKOS PASIRINKIMAS */}
                         <div className="theory-field">
                             <label htmlFor="pamoka">
                                 Pamoka
@@ -304,7 +294,6 @@ function TestCreate() {
                             </select>
                         </div>
 
-                        {/* TESTO PAVADINIMAS */}
                         <div className="theory-field">
                             <label htmlFor="title">
                                 Testo pavadinimas
@@ -320,7 +309,6 @@ function TestCreate() {
                             />
                         </div>
 
-                        {/* TESTO APRAŠYMAS */}
                         <div className="theory-field">
                             <label htmlFor="description">
                                 Testo aprašymas
@@ -363,7 +351,6 @@ function TestCreate() {
                                     )}
                                 </div>
 
-                                {/* KLAUSIMO TEKSTAS */}
                                 <div className="theory-field">
                                     <label>
                                         Klausimo tekstas
@@ -382,7 +369,6 @@ function TestCreate() {
                                     />
                                 </div>
 
-                                {/* ATSAKYMŲ VARIANTAI */}
                                 <label className="test-answer-label">
                                     Atsakymo variantai
                                 </label>
@@ -429,7 +415,6 @@ function TestCreate() {
                                     pažymėdami apskritimą.
                                 </p>
 
-                                {/* KLAUSIMO TAŠKAI */}
                                 <div className="theory-field">
                                     <label>
                                         Klausimo taškai
