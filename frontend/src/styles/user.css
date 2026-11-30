@@ -122,7 +122,6 @@
     font-weight: 750;
 }
 
-/* Dvi kortelės vienoje eilutėje */
 .student-row {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -139,7 +138,7 @@
 
 .student-card h3 {
     margin: 0 0 12px;
-    color: #315d82;
+    color: #9E18E7;
     font-size: 17px;
 }
 
@@ -152,7 +151,7 @@
 .student-card a {
     display: inline-block;
     margin-top: 10px;
-    color: #286394;
+    color: #35044D;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;

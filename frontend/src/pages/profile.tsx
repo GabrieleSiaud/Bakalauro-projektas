@@ -161,7 +161,7 @@ function Profile() {
                             Teorinė medžiaga
                         </Link>
 
-                        <Link to="/testRead" className="menu-link">
+                        <Link to="/testRead" className="menu-link" style={{ fontWeight: "bold" }}>
                             Testai
                         </Link>
 

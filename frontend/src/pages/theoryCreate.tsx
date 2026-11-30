@@ -1,232 +1,162 @@
-import { useState, type FormEvent } from "react";
+
 import { Link } from "react-router-dom";
+import {
+    useRef,
+    useState,
+    type ChangeEvent,
+    type FormEvent
+} from "react";
+
 import "../styles/App.css";
 import "../styles/create.css";
 import Swal from "sweetalert2";
 
-interface Question {
-    id: number;
-    text: string;
-    answers: string[];
-    correctAnswer: number;
-    taskai: number;
-}
+type InputMode = "write" | "upload";
 
-const dalykai = [
-    "Matematika",
-    "Informatika",
-    "Lietuvių kalba",
-    "Anglų kalba",
-    "Istorija",
-    "Biologija",
-    "Fizika",
-    "Chemija"
-];
+type ServerResponse = {
+    message?: string;
+    error?: string;
+    pamokos_id?: number;
+    teorijos_id?: number;
+};
 
-const createEmptyQuestion = (): Question => ({
-    id: Date.now() + Math.random(),
-    text: "",
-    answers: ["", "", "", ""],
-    correctAnswer: 0,
-    taskai: 1
-});
-
-function TestCreate() {
+function TheoryCreate() {
     const [dalykas, setDalykas] = useState("");
-    const [pamokosPavadinimas, setPamokosPavadinimas] = useState("");
+    const [pavadinimas, setPavadinimas] = useState("");
+    const [turinys, setTurinys] = useState("");
 
-    const [title, setTitle] = useState("");
-    const [description, setDescription] = useState("");
+    const [mode, setMode] = useState<InputMode>("write");
+    const [file, setFile] = useState<File | null>(null);
 
-    const [questions, setQuestions] = useState<Question[]>([
-        createEmptyQuestion()
-    ]);
-
-    const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
-    const addQuestion = () => {
-        setQuestions(prev => [
-            ...prev,
-            createEmptyQuestion()
-        ]);
-    };
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const removeQuestion = (id: number) => {
-        setQuestions(prev =>
-            prev.filter(q => q.id !== id)
-        );
-    };
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = e.target.files?.[0];
 
-    const updateQuestion = (id: number, text: string) => {
-        setQuestions(prev =>
-            prev.map(q =>
-                q.id === id ? { ...q, text } : q
-            )
-        );
-    };
+        if (!selectedFile) return;
 
-    const updateAnswer = (
-        questionId: number,
-        answerIndex: number,
-        value: string
-    ) => {
-        setQuestions(prev =>
-            prev.map(q =>
-                q.id === questionId
-                    ? {
-                        ...q,
-                        answers: q.answers.map((a, i) =>
-                            i === answerIndex ? value : a
-                        )
-                    }
-                    : q
-            )
-        );
-    };
+        const isValidExtension = /\.(pdf|docx|txt)$/i.test(selectedFile.name);
 
-    const setCorrectAnswer = (
-        questionId: number,
-        answerIndex: number
-    ) => {
-        setQuestions(prev =>
-            prev.map(q =>
-                q.id === questionId
-                    ? { ...q, correctAnswer: answerIndex }
-                    : q
-            )
-        );
-    };
+        if (!isValidExtension) {
+            setError("Galima įkelti tik PDF, DOCX arba TXT failus.");
+            setFile(null);
+            e.target.value = "";
+            return;
+        }
 
-    const updatePoints = (id: number, taskai: number) => {
-        setQuestions(prev =>
-            prev.map(q =>
-                q.id === id ? { ...q, taskai } : q
-            )
-        );
+        if (selectedFile.size > 10 * 1024 * 1024) {
+            setError("Failo dydis negali viršyti 10 MB.");
+            setFile(null);
+            e.target.value = "";
+            return;
+        }
+
+        setError("");
+        setFile(selectedFile);
     };
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+
+        console.log("PASPAUSTAS IŠSAUGOJIMO MYGTUKAS");
+
         setError("");
 
-        if (!dalykas) {
-            setError("Pasirinkite dalyką.");
+        if (!dalykas.trim() || !pavadinimas.trim()) {
+            setError("Užpildykite visus privalomus laukus.");
             return;
         }
 
-        if (!pamokosPavadinimas.trim()) {
-            setError("Įveskite pamokos temą.");
+        if (mode === "write" && !turinys.trim()) {
+            setError("Įrašykite teorinės medžiagos tekstą.");
             return;
         }
 
-        if (!title.trim()) {
-            setError("Įveskite testo pavadinimą.");
+        if (mode === "upload" && !file) {
+            setError("Pasirinkite failą, kurį norite įkelti.");
             return;
         }
-
-        if (!description.trim()) {
-            setError("Įveskite testo aprašymą.");
-            return;
-        }
-
-        if (questions.length === 0) {
-            setError("Pridėkite bent vieną klausimą.");
-            return;
-        }
-
-        if (
-            questions.some(q =>
-                !q.text.trim() ||
-                q.answers.length !== 4 ||
-                q.answers.some(a => !a.trim()) ||
-                !Number.isInteger(q.taskai) ||
-                q.taskai <= 0 ||
-                q.correctAnswer < 0 ||
-                q.correctAnswer > 3
-            )
-        ) {
-            setError("Užpildykite visus klausimus, atsakymus ir taškus.");
-            return;
-        }
-
-        const testData = {
-            dalykas: dalykas,
-            pamokos_pavadinimas: pamokosPavadinimas.trim(),
-            pavadinimas: title.trim(),
-            aprasymas: description.trim(),
-
-            klausimai: questions.map(q => ({
-                klausimas: q.text.trim(),
-                a: q.answers[0].trim(),
-                b: q.answers[1].trim(),
-                c: q.answers[2].trim(),
-                d: q.answers[3].trim(),
-                atsakymas: ["A", "B", "C", "D"][q.correctAnswer],
-                taskai: q.taskai
-            }))
-        };
-
-        setLoading(true);
 
         try {
+            setLoading(true);
+
+            const formData = new FormData();
+
+            formData.append("dalykas", dalykas);
+            formData.append("pavadinimas", pavadinimas);
+            formData.append("turinys", turinys);
+            formData.append("mode", mode);
+
+            if (mode === "upload" && file) {
+                formData.append("file", file);
+            }
+
             const response = await fetch(
-                "http://localhost:8080/api/tests",
+                "http://localhost:8080/api/theoryCreate",
                 {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
                     credentials: "include",
-                    body: JSON.stringify(testData)
+                    body: formData
                 }
             );
 
             const responseText = await response.text();
 
-            let result: {
-                message?: string;
-                testo_id?: number;
-                pamokos_id?: number;
-            } = {};
+            console.log("Serverio atsakymas:", responseText);
+            console.log("HTTP status:", response.status);
+
+            let data: ServerResponse;
 
             try {
-                result = JSON.parse(responseText);
+                data = JSON.parse(responseText);
             } catch {
                 throw new Error(
-                    responseText || "Serveris grąžino netinkamą atsakymą."
+                    "Serveris grąžino netinkamą atsakymą: " + responseText
                 );
             }
 
             if (!response.ok) {
                 throw new Error(
-                    result.message || "Nepavyko išsaugoti testo."
+                    data.message ||
+                    data.error ||
+                    "Nepavyko išsaugoti teorinės medžiagos."
                 );
             }
-
             await Swal.fire({
-                title: "Pavyko!",
-                text: "Testas sėkmingai išsaugotas duomenų bazėje.",
+                title: "Išsaugota!",
+                text: "Teorinė medžiaga sėkmingai išsaugota.",
                 icon: "success",
                 confirmButtonText: "Gerai",
                 confirmButtonColor: "#8E3EE6"
             });
 
+            console.log("Sėkmingai išsaugota:", data);
+
             setDalykas("");
-            setPamokosPavadinimas("");
-            setTitle("");
-            setDescription("");
-            setQuestions([createEmptyQuestion()]);
+            setPavadinimas("");
+            setTurinys("");
+            setFile(null);
+            setMode("write");
+
+            if (fileInputRef.current) {
+                fileInputRef.current.value = "";
+            }
 
         } catch (err) {
-            console.error("Testo išsaugojimo klaida:", err);
+            console.error("TEORIJOS IŠSAUGOJIMO KLAIDA:", err);
+
+            const message = err instanceof Error
+                ? err.message
+                : "Įvyko nenumatyta klaida.";
 
             await Swal.fire({
                 title: "Klaida!",
-                text: err instanceof Error
-                    ? err.message
-                    : "Nepavyko išsaugoti testo.",
+                text: message,
                 icon: "error",
+                confirmButtonText: "Supratau",
                 confirmButtonColor: "#8E3EE6"
             });
 
@@ -244,16 +174,22 @@ function TestCreate() {
             </header>
 
             <main className="dashboard">
+
                 <aside className="side-menu">
+
                     <Link to="/teacher" className="menu-link">
                         Pagrindinis
                     </Link>
 
-                    <Link to="/theoryCreate" className="menu-link" style={{fontWeight: 'bold', color: '#8E3EE6'}}>
+                    <Link
+                        to="/theoryCreate"
+                        className="menu-link"
+                        style={{ fontWeight: "bold", color: "#8E3EE6" }}
+                    >
                         Nauja teorinė medžiaga +
                     </Link>
 
-                    <Link to="/testCreate" className="menu-link"  style={{ fontWeight: "bold" }}>
+                    <Link to="/testCreate" className="menu-link">
                         Naujas testas +
                     </Link>
 
@@ -261,9 +197,14 @@ function TestCreate() {
                         Profilis
                     </Link>
 
-                    <Link to="/" className="menu-link" style={{ color: "red" }}>
+                    <Link
+                        to="/"
+                        className="menu-link"
+                        style={{ color: "red" }}
+                    >
                         Atsijungti
                     </Link>
+
                 </aside>
 
                 <section className="theory-content">
@@ -271,17 +212,9 @@ function TestCreate() {
                         className="theory-form"
                         onSubmit={handleSubmit}
                     >
-                        <div className="theory-heading">
-                            <h1>Naujo testo kūrimas</h1>
 
-                            <p>
-                                Pasirinkite dalyką ir pamokos temą,
-                                tada sukurkite mokiniams skirtą testą.
-                            </p>
-                        </div>
-
-                        {/* DALYKO PASIRINKIMAS */}
                         <div className="theory-field">
+                            <h1>Nauja teorinė medžiaga</h1>
                             <label htmlFor="dalykas">
                                 Dalykas
                             </label>
@@ -289,193 +222,156 @@ function TestCreate() {
                             <select
                                 id="dalykas"
                                 value={dalykas}
-                                onChange={e => setDalykas(e.target.value)}
+                                onChange={(e) => setDalykas(e.target.value)}
                                 required
                             >
                                 <option value="">
                                     Pasirinkite dalyką
                                 </option>
 
-                                {dalykai.map(d => (
-                                    <option key={d} value={d}>
-                                        {d}
-                                    </option>
-                                ))}
+                                <option value="Matematika">Matematika</option>
+                                <option value="Informatika">Informatika</option>
+                                <option value="Lietuvių kalba">Lietuvių kalba</option>
+                                <option value="Anglų kalba">Anglų kalba</option>
+                                <option value="Istorija">Istorija</option>
+                                <option value="Biologija">Biologija</option>
+                                <option value="Fizika">Fizika</option>
+                                <option value="Chemija">Chemija</option>
+                                <option value="Kitas">Kitas</option>
                             </select>
+
                         </div>
 
-                        {/* PAMOKOS TEMA */}
                         <div className="theory-field">
-                            <label htmlFor="pamokosPavadinimas">
+
+                            <label htmlFor="pavadinimas">
                                 Tema
                             </label>
 
                             <input
-                                id="pamokosPavadinimas"
+                                id="pavadinimas"
                                 type="text"
-                                placeholder="Pamokos tema"
-                                value={pamokosPavadinimas}
-                                onChange={e =>
-                                    setPamokosPavadinimas(e.target.value)
-                                }
+                                placeholder="Teorijos tema"
+                                value={pavadinimas}
+                                onChange={(e) => setPavadinimas(e.target.value)}
                                 required
                             />
+
                         </div>
 
                         <div className="theory-divider"></div>
 
-                        {/* TESTO PAVADINIMAS */}
-                        <div className="theory-field">
-                            <label htmlFor="title">
-                                Testo pavadinimas
-                            </label>
+                        <div className="theory-mode">
 
-                            <input
-                                id="title"
-                                type="text"
-                                placeholder="Pvz. Programavimo pagrindai"
-                                value={title}
-                                onChange={e => setTitle(e.target.value)}
-                                required
-                            />
-                        </div>
-
-                        <div className="theory-field">
-                            <label htmlFor="description">
-                                Testo aprašymas
-                            </label>
-
-                            <textarea
-                                id="description"
-                                placeholder="Trumpai aprašykite testą..."
-                                value={description}
-                                onChange={e => setDescription(e.target.value)}
-                                style={{ minHeight: "100px" }}
-                                required
-                            />
-                        </div>
-
-                        <div className="theory-divider"></div>
-
-                        <h2>Testo klausimai</h2>
-
-                        {questions.map((question, index) => (
-                            <div
-                                className="test-question"
-                                key={question.id}
+                            <button
+                                type="button"
+                                className={mode === "write" ? "active" : ""}
+                                onClick={() => {
+                                    setMode("write");
+                                    setError("");
+                                }}
                             >
-                                <div className="test-question-header">
-                                    <h3>
-                                        Klausimas {index + 1}
-                                    </h3>
+                                Rašyti tekstą
+                            </button>
 
-                                    {questions.length > 1 && (
+                            <button
+                                type="button"
+                                className={mode === "upload" ? "active" : ""}
+                                onClick={() => {
+                                    setMode("upload");
+                                    setError("");
+                                }}
+                            >
+                                ↑ Įkelti failą
+                            </button>
+
+                        </div>
+
+                        {mode === "write" && (
+
+                            <div className="theory-field">
+
+                                <label htmlFor="turinys">
+                                    Teorijos tekstas
+                                </label>
+
+                                <textarea
+                                    id="turinys"
+                                    placeholder="Pradėkite rašyti teorinę medžiagą..."
+                                    value={turinys}
+                                    onChange={(e) => setTurinys(e.target.value)}
+                                    rows={12}
+                                />
+                            </div>
+
+                        )}
+
+                        {mode === "upload" && (
+
+                            <div className="theory-upload">
+
+                                <label
+                                    htmlFor="file-upload"
+                                    className="upload-area"
+                                >
+                                    <span className="upload-icon">↑</span>
+
+                                    <strong>
+                                        {file ? file.name : "Pasirinkite failą"}
+                                    </strong>
+
+                                    <span>
+                                        {file
+                                            ? "Failas pasirinktas"
+                                            : "Paspauskite čia arba pasirinkite failą iš savo kompiuterio"}
+                                    </span>
+
+                                    <small>PDF, DOCX arba TXT</small>
+
+                                </label>
+
+                                <input
+                                    ref={fileInputRef}
+                                    id="file-upload"
+                                    type="file"
+                                    accept=".pdf,.docx,.txt"
+                                    onChange={handleFileChange}
+                                    hidden
+                                />
+
+                                {file && (
+
+                                    <div className="selected-file">
+
+                                        <span>
+                                            📄 {file.name}
+                                        </span>
+
                                         <button
                                             type="button"
-                                            className="test-remove"
-                                            onClick={() =>
-                                                removeQuestion(question.id)
-                                            }
+                                            onClick={() => {
+                                                setFile(null);
+
+                                                if (fileInputRef.current) {
+                                                    fileInputRef.current.value = "";
+                                                }
+                                            }}
                                         >
                                             Pašalinti
                                         </button>
-                                    )}
-                                </div>
 
-                                {/* KLAUSIMO TEKSTAS */}
-                                <div className="theory-field">
-                                    <label>
-                                        Klausimo tekstas
-                                    </label>
-
-                                    <textarea
-                                        placeholder="Įrašykite klausimą..."
-                                        value={question.text}
-                                        onChange={e =>
-                                            updateQuestion(
-                                                question.id,
-                                                e.target.value
-                                            )
-                                        }
-                                        required
-                                    />
-                                </div>
-
-                                <label className="test-answer-label">
-                                    Atsakymo variantai
-                                </label>
-
-                                {question.answers.map((answer, i) => (
-                                    <div
-                                        className="test-answer"
-                                        key={i}
-                                    >
-                                        <input
-                                            type="radio"
-                                            name={`correct-${question.id}`}
-                                            checked={question.correctAnswer === i}
-                                            onChange={() =>
-                                                setCorrectAnswer(
-                                                    question.id,
-                                                    i
-                                                )
-                                            }
-                                        />
-
-                                        <span>
-                                            {String.fromCharCode(65 + i)}.
-                                        </span>
-
-                                        <input
-                                            type="text"
-                                            placeholder={`Atsakymas ${i + 1}`}
-                                            value={answer}
-                                            onChange={e =>
-                                                updateAnswer(
-                                                    question.id,
-                                                    i,
-                                                    e.target.value
-                                                )
-                                            }
-                                            required
-                                        />
                                     </div>
-                                ))}
+
+                                )}
 
                                 <p className="theory-hint">
-                                    Pasirinkite teisingą atsakymą
-                                    pažymėdami apskritimą.
+                                    Įkelto dokumento tekstas bus ištrauktas
+                                    serveryje ir išsaugotas kaip teorinė medžiaga.
                                 </p>
 
-                                <div className="theory-field">
-                                    <label>
-                                        Klausimo taškai
-                                    </label>
-
-                                    <input
-                                        type="number"
-                                        min="1"
-                                        step="1"
-                                        value={question.taskai}
-                                        onChange={e =>
-                                            updatePoints(
-                                                question.id,
-                                                Number(e.target.value)
-                                            )
-                                        }
-                                        required
-                                    />
-                                </div>
                             </div>
-                        ))}
 
-                        <button
-                            type="button"
-                            className="test-add-question"
-                            onClick={addQuestion}
-                        >
-                            + Pridėti klausimą
-                        </button>
+                        )}
 
                         {error && (
                             <p className="theory-error">
@@ -483,9 +379,8 @@ function TestCreate() {
                             </p>
                         )}
 
-                        <div className="theory-divider"></div>
-
                         <div className="theory-actions">
+
                             <Link
                                 to="/teacher"
                                 className="theory-cancel"
@@ -498,14 +393,21 @@ function TestCreate() {
                                 className="theory-save"
                                 disabled={loading}
                             >
-                                {loading ? "Išsaugoma..." : "Išsaugoti"}
+                                {loading
+                                    ? "Saugoma..."
+                                    : "Išsaugoti teoriją"}
                             </button>
+
                         </div>
+
                     </form>
+
                 </section>
+
             </main>
 
             <footer className="footer">
+
                 <Link to="/" className="logo">
                     Šaltinis<span>.</span>
                 </Link>
@@ -513,9 +415,10 @@ function TestCreate() {
                 <p>
                     © 2026 Šaltinis. Mokykis ir siek daugiau.
                 </p>
+
             </footer>
         </>
     );
 }
 
-export default TestCreate;
+export default TheoryCreate;

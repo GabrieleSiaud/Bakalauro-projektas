@@ -326,8 +326,6 @@ function TestCreate() {
 
                         <div className="theory-divider"></div>
 
-                        <h2>Testo klausimai</h2>
-
                         {questions.map((question, index) => (
                             <div
                                 className="test-question"
