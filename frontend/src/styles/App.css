@@ -9,6 +9,15 @@ body {
     background: #F8F8F8;
 }
 
+/* ---------- PUSLAPIO KARKASAS (footeris prie apačios) ---------- */
+
+#root {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
 a {
     text-decoration: none;
     color: inherit;
@@ -116,6 +125,8 @@ a {
 /* ---------- FOOTER ---------- */
 
 .footer {
+    margin-top: auto;
+    flex-shrink: 0;
     padding: 30px 10%;
     display: flex;
     justify-content: space-between;

@@ -25,6 +25,8 @@ function TheoryRead() {
     const [klaida, setKlaida] = useState("");
     const [pasirinktasDalykas, setPasirinktasDalykas] =
         useState("Visi");
+
+    // Gaunama teorinė medžiaga.
     useEffect(() => {
         const gautiTeorija = async () => {
             try {
@@ -41,6 +43,7 @@ function TheoryRead() {
                 setTeorijos(data || []);
             } catch (error) {
                 console.error("TEORIJOS GAVIMO KLAIDA:", error);
+
                 setKlaida(
                     error instanceof Error
                         ? error.message
@@ -56,6 +59,28 @@ function TheoryRead() {
         }
     }, [naudotojas]);
 
+    // Pažymima, kad mokinys perskaitė teoriją.
+    const pazymetiTeorijaPerskaityta = async (teorijosID: number) => {
+        try {
+            const response = await fetch(
+                `/api/theories/${teorijosID}/read`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`Serverio klaida: ${response.status}`);
+            }
+
+            console.log("Teorijos peržiūra sėkmingai užskaityta.");
+        } catch (error) {
+            console.error("TEORIJOS PERŽIŪROS KLAIDA:", error);
+        }
+    };
+
+    // Galimi dalykų filtrai.
     const dalykai = [
         "Visi",
         "Matematika",
@@ -65,14 +90,17 @@ function TheoryRead() {
         "Istorija",
         "Biologija",
         "Fizika",
-        "Chemija"
+        "Chemija",
     ];
 
-    const filtruotosTeorijos = teorijos.filter((teorija) =>
-        pasirinktasDalykas === "Visi" ||
-        teorija.dalykas === pasirinktasDalykas
+    // Filtruojama teorinė medžiaga pagal dalyką.
+    const filtruotosTeorijos = teorijos.filter(
+        (teorija) =>
+            pasirinktasDalykas === "Visi" ||
+            teorija.dalykas === pasirinktasDalykas
     );
 
+    // Laukiama naudotojo informacijos.
     if (kraunama || !naudotojas) {
         return <p>Įkeliama profilio informacija...</p>;
     }
@@ -202,9 +230,12 @@ function TheoryRead() {
 
                                                 <button
                                                     className="theory-filter-button active"
-                                                    onClick={() =>
-                                                        setPasirinktaTeorija(teorija)
-                                                    }
+                                                    onClick={() => {
+                                                        setPasirinktaTeorija(teorija);
+                                                        pazymetiTeorijaPerskaityta(
+                                                            teorija.id
+                                                        );
+                                                    }}
                                                 >
                                                     Skaityti teoriją →
                                                 </button>
