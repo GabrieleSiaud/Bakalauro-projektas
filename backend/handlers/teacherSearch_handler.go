@@ -59,17 +59,17 @@ func (h *Handler) GetTeacherProfile(w http.ResponseWriter, r *http.Request) {
 	err = h.DB.QueryRow(
 		r.Context(),
 		`SELECT
-            n.id,
-            n.vardas,
-            n.pavarde,
-            EXISTS (
-                SELECT 1
-                FROM mokytoju_sekimas ms
-                WHERE ms.mokinio_id = $1
-                AND ms.mokytojo_id = n.id
-            )
-        FROM naudotojas n
-        WHERE n.id = $2 AND n.role = 'mokytojas'`,
+			n.id,
+			n.vardas,
+			n.pavarde,
+			EXISTS (
+				SELECT 1
+				FROM mokytoju_sekimas ms
+				WHERE ms.mokinio_id = $1
+				AND ms.mokytojo_id = n.id
+			)
+		FROM naudotojas n
+		WHERE n.id = $2 AND n.role = 'mokytojas'`,
 		mokinioID,
 		mokytojoID,
 	).Scan(
@@ -87,11 +87,14 @@ func (h *Handler) GetTeacherProfile(w http.ResponseWriter, r *http.Request) {
 	// Gaunama mokytojo teorinė medžiaga.
 	teorijosRows, err := h.DB.Query(
 		r.Context(),
-		`SELECT t.id, p.dalykas, p.pavadinimas
-         FROM teorija t
-         JOIN pamoka p ON p.id = t.pamokos_id
-         WHERE p.naudotojo_id = $1
-         ORDER BY t.id DESC`,
+		`SELECT
+			t.id,
+			p.dalykas,
+			p.pavadinimas
+		FROM teorija t
+		JOIN pamoka p ON p.id = t.pamokos_id
+		WHERE p.naudotojo_id = $1
+		ORDER BY t.id DESC`,
 		mokytojoID,
 	)
 
@@ -129,17 +132,17 @@ func (h *Handler) GetTeacherProfile(w http.ResponseWriter, r *http.Request) {
 	testaiRows, err := h.DB.Query(
 		r.Context(),
 		`SELECT
-            t.id,
-            p.dalykas,
-            t.pavadinimas,
-            COALESCE(t.aprasymas, ''),
-            COUNT(k.id)
-         FROM testas t
-         JOIN pamoka p ON p.id = t.pamokos_id
-         LEFT JOIN klausimai k ON k.testo_id = t.id
-         WHERE p.naudotojo_id = $1
-         GROUP BY t.id, p.id
-         ORDER BY t.id DESC`,
+			t.id,
+			p.dalykas,
+			t.pavadinimas,
+			COALESCE(t.aprasymas, ''),
+			COUNT(k.id)
+		FROM testas t
+		JOIN pamoka p ON p.id = t.pamokos_id
+		LEFT JOIN klausimai k ON k.testo_id = t.id
+		WHERE p.naudotojo_id = $1
+		GROUP BY t.id, p.id
+		ORDER BY t.id DESC`,
 		mokytojoID,
 	)
 
@@ -227,24 +230,45 @@ func (h *Handler) SearchTeachers(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.DB.Query(
 		r.Context(),
 		`SELECT
-            n.id,
-            n.vardas,
-            n.pavarde,
-            EXISTS (
-                SELECT 1
-                FROM mokytoju_sekimas ms
-                WHERE ms.mokinio_id = $1
-                AND ms.mokytojo_id = n.id
-            ) AS sekamas
-        FROM naudotojas n
-        WHERE n.role = 'mokytojas'
-        AND (
-            $2 = ''
-            OR n.vardas ILIKE '%' || $2 || '%'
-            OR n.pavarde ILIKE '%' || $2 || '%'
-            OR (n.vardas || ' ' || n.pavarde) ILIKE '%' || $2 || '%'
-        )
-        ORDER BY n.vardas, n.pavarde`,
+			n.id,
+			n.vardas,
+			n.pavarde,
+			EXISTS (
+				SELECT 1
+				FROM mokytoju_sekimas ms
+				WHERE ms.mokinio_id = $1
+				AND ms.mokytojo_id = n.id
+			) AS sekamas
+		FROM naudotojas n
+		WHERE n.role = 'mokytojas'
+		AND (
+			(
+				$2 <> ''
+				AND (
+					n.vardas ILIKE '%' || $2 || '%'
+					OR n.pavarde ILIKE '%' || $2 || '%'
+					OR (n.vardas || ' ' || n.pavarde) ILIKE '%' || $2 || '%'
+				)
+			)
+			OR
+			(
+				$2 = ''
+				AND (
+					NOT EXISTS (
+						SELECT 1
+						FROM mokytoju_sekimas ms
+						WHERE ms.mokinio_id = $1
+					)
+					OR EXISTS (
+						SELECT 1
+						FROM mokytoju_sekimas ms
+						WHERE ms.mokinio_id = $1
+						AND ms.mokytojo_id = n.id
+					)
+				)
+			)
+		)
+		ORDER BY n.vardas, n.pavarde`,
 		mokinioID,
 		paieska,
 	)
@@ -283,6 +307,7 @@ func (h *Handler) SearchTeachers(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
+
 	json.NewEncoder(w).Encode(result)
 }
 
@@ -332,8 +357,8 @@ func (h *Handler) FollowTeacher(w http.ResponseWriter, r *http.Request) {
 	_, err = h.DB.Exec(
 		r.Context(),
 		`INSERT INTO mokytoju_sekimas (mokinio_id, mokytojo_id)
-         VALUES ($1, $2)
-         ON CONFLICT (mokinio_id, mokytojo_id) DO NOTHING`,
+		VALUES ($1, $2)
+		ON CONFLICT (mokinio_id, mokytojo_id) DO NOTHING`,
 		mokinioID,
 		mokytojoID,
 	)
@@ -375,7 +400,7 @@ func (h *Handler) UnfollowTeacher(w http.ResponseWriter, r *http.Request) {
 	_, err = h.DB.Exec(
 		r.Context(),
 		`DELETE FROM mokytoju_sekimas
-         WHERE mokinio_id = $1 AND mokytojo_id = $2`,
+		WHERE mokinio_id = $1 AND mokytojo_id = $2`,
 		mokinioID,
 		mokytojoID,
 	)

@@ -5,6 +5,12 @@ import { Link } from "react-router-dom";
 import "../styles/App.css";
 import "../styles/user.css";
 
+interface Teorija {
+    id: number;
+    pavadinimas: string;
+    dalykas: string;
+}
+
 interface Testas {
     id: number;
     pavadinimas: string;
@@ -14,10 +20,40 @@ interface Testas {
 function StudentMain() {
     const { naudotojas, kraunama } = useNaudotojas();
 
+    const [naujausiaTeorija, setNaujausiaTeorija] = useState<Teorija | null>(null);
+    const [teorijaKraunama, setTeorijaKraunama] = useState(true);
+
     const [naujausiasTestas, setNaujausiasTestas] = useState<Testas | null>(null);
     const [testasKraunamas, setTestasKraunamas] = useState(true);
 
     useEffect(() => {
+        const gautiNaujausiaTeorija = async () => {
+            try {
+                const response = await fetch("/api/theories", {
+                    method: "GET",
+                    credentials: "include",
+                });
+
+                if (!response.ok) {
+                    throw new Error("Nepavyko gauti teorinės medžiagos");
+                }
+
+                const data: Teorija[] = await response.json();
+
+                if (data.length > 0) {
+                    const surikiuotosTeorijos = [...data].sort(
+                        (a, b) => b.id - a.id
+                    );
+
+                    setNaujausiaTeorija(surikiuotosTeorijos[0]);
+                }
+            } catch (error) {
+                console.error("Klaida gaunant naujausią teoriją:", error);
+            } finally {
+                setTeorijaKraunama(false);
+            }
+        };
+
         const gautiNaujausiaTesta = async () => {
             try {
                 const response = await fetch("/api/tests", {
@@ -45,6 +81,7 @@ function StudentMain() {
             }
         };
 
+        gautiNaujausiaTeorija();
         gautiNaujausiaTesta();
     }, []);
 
@@ -103,15 +140,30 @@ function StudentMain() {
                     <section className="student-section">
                         <div className="student-row">
                             <div className="student-card">
-                                <h2>Tęsti mokymąsi</h2>
-                                <h3>Teorinė medžiaga</h3>
-                                <p>
-                                    Tęskite mokymąsi ir peržiūrėkite mokomąją
-                                    medžiagą.
-                                </p>
-                                <Link to="/theoryRead">
-                                    Peržiūrėti medžiagą →
-                                </Link>
+                                <h2>Rekomenduojama teorinė medžiaga</h2>
+
+                                {teorijaKraunama ? (
+                                    <p>Įkeliama teorinė medžiaga...</p>
+                                ) : naujausiaTeorija ? (
+                                    <>
+                                        <h3>{naujausiaTeorija.pavadinimas}</h3>
+
+                                        <p>
+                                            Dalykas: {naujausiaTeorija.dalykas}
+                                        </p>
+
+                                        <Link to={`/theory/${naujausiaTeorija.id}`}>
+                                            Peržiūrėti teoriją →
+                                        </Link>
+                                    </>
+                                ) : (
+                                    <>
+                                        <h3>Teorinės medžiagos nėra</h3>
+                                        <p>
+                                            Šiuo metu dar nėra sukurtos teorinės medžiagos.
+                                        </p>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </section>
@@ -131,8 +183,8 @@ function StudentMain() {
                                             Dalykas: {naujausiasTestas.dalykas}
                                         </p>
 
-                                        <Link to="/testRead">
-                                            Peržiūrėti testą →
+                                        <Link to={`/test/${naujausiasTestas.id}`}>
+                                            Atlikti testą →
                                         </Link>
                                     </>
                                 ) : (

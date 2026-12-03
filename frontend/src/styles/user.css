@@ -446,6 +446,19 @@
     color: #555;
 }
 
+.clear-search-button {
+    padding: 11px 18px;
+    background: white;
+    color: #8E3EE6;
+    border: 1px solid #8E3EE6;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.clear-search-button:hover {
+    background: #F5EDFC;
+}
 
 @media (max-width: 600px) {
     .teacher-search {

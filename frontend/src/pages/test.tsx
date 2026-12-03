@@ -45,7 +45,6 @@ function Test() {
     const [kraunama, setKraunama] = useState(true);
     const [pateikiama, setPateikiama] = useState(false);
     const [klaida, setKlaida] = useState("");
-
     // Gaunamas pasirinktas testas ir jo klausimai.
 
     useEffect(() => {
@@ -178,8 +177,9 @@ function Test() {
     };
 
     // Grįžtama į testų sąrašą.
+
     const griztiPrieTestu = () => {
-        navigate("/testRead");
+        navigate(-1);
     };
 
     if (profilioKraunama || !naudotojas) {
@@ -244,7 +244,7 @@ function Test() {
                                 className="theory-back"
                                 onClick={griztiPrieTestu}
                             >
-                                ← Grįžti prie testų
+                                ← Atgal
                             </button>
 
                             <h1 className="read-title">

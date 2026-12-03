@@ -102,6 +102,10 @@ function Theory() {
         }
     };
 
+    const griztiPrieTestu = () => {
+        navigate(-1);
+    };
+
     if (kraunama || !naudotojas) {
         return <p>Įkeliama profilio informacija...</p>;
     }
@@ -160,12 +164,13 @@ function Theory() {
                         <p className="theory-error">{klaida}</p>
                     ) : teorija ? (
                         <div className="theory-full">
-                            <Link
-                                to="/theoryRead"
+
+                            <button
                                 className="theory-back"
+                                onClick={griztiPrieTestu}
                             >
-                                ← Grįžti prie teorinės medžiagos
-                            </Link>
+                                ← Atgal
+                            </button>
 
                             <h1 className="read-title">
                                 {teorija.pavadinimas}

@@ -21,13 +21,14 @@ function Search() {
     const [klaida, setKlaida] = useState("");
     const [veiksmas, setVeiksmas] = useState<number | null>(null);
 
-    const ieskotiMokytoju = async () => {
+    // Mokytojų paieška arba sąrašo gavimas.
+    const ieskotiMokytoju = async (paieskosTekstas = paieska) => {
         setRezultataiKraunami(true);
         setKlaida("");
 
         try {
             const response = await fetch(
-                `http://localhost:8080/api/teachers?search=${encodeURIComponent(paieska)}`,
+                `http://localhost:8080/api/teachers?search=${encodeURIComponent(paieskosTekstas.trim())}`,
                 {
                     method: "GET",
                     credentials: "include",
@@ -40,6 +41,7 @@ function Search() {
 
             const data = await response.json();
             setMokytojai(data.mokytojai || []);
+
         } catch (error) {
             console.error("Mokytojų paieškos klaida:", error);
             setKlaida("Nepavyko įkelti mokytojų. Bandykite dar kartą.");
@@ -48,12 +50,14 @@ function Search() {
         }
     };
 
+    // Pirmą kartą atidarius puslapį gaunami sekami arba siūlomi mokytojai.
     useEffect(() => {
         if (naudotojas) {
-            ieskotiMokytoju();
+            ieskotiMokytoju("");
         }
     }, [naudotojas]);
 
+    // Sekimo keitimas.
     const keistiSekima = async (mokytojas: Teacher) => {
         setVeiksmas(mokytojas.id);
         setKlaida("");
@@ -71,13 +75,9 @@ function Search() {
                 throw new Error("Nepavyko pakeisti sekimo.");
             }
 
-            setMokytojai((ankstesni) =>
-                ankstesni.map((item) =>
-                    item.id === mokytojas.id
-                        ? { ...item, sekamas: !item.sekamas }
-                        : item
-                )
-            );
+            // Atnaujinamas sąrašas pagal naują sekimo būseną.
+            await ieskotiMokytoju(paieska);
+
         } catch (error) {
             console.error("Sekimo klaida:", error);
             setKlaida("Nepavyko pakeisti sekimo. Bandykite dar kartą.");
@@ -90,10 +90,20 @@ function Search() {
         return <p>Įkeliama profilio informacija...</p>;
     }
 
+    // Nustatoma, kokį sąrašą rodyti.
+    const arVykdomaPaieska = paieska.trim().length > 0;
+    const arYraSekamu = mokytojai.some((m) => m.sekamas);
+
+    const antraste = arVykdomaPaieska
+        ? "Paieškos rezultatai"
+        : arYraSekamu
+            ? "Sekami mokytojai"
+            : "Siūlomi mokytojai";
+
     return (
         <>
             <header className="header">
-                <Link to="/" className="logo">
+                <Link to="/student" className="logo">
                     Šaltinis<span>.</span>
                 </Link>
 
@@ -159,20 +169,42 @@ function Search() {
                             onChange={(e) => setPaieska(e.target.value)}
                         />
 
-                        <button type="submit" disabled={rezultataiKraunami}>
+                        <button
+                            type="submit"
+                            disabled={rezultataiKraunami}
+                        >
                             Ieškoti
                         </button>
+
+                        {paieska && (
+                            <button
+                                type="button"
+                                className="clear-search-button"
+                                onClick={() => {
+                                    setPaieska("");
+                                    ieskotiMokytoju("");
+                                }}
+                            >
+                                Išvalyti
+                            </button>
+                        )}
                     </form>
 
-                    {klaida && <p className="search-error">{klaida}</p>}
+                    {klaida && (
+                        <p className="search-error">{klaida}</p>
+                    )}
 
                     <div className="teacher-search-results">
-                        <h3>Mokytojai</h3>
+                        <h3>{antraste}</h3>
 
                         {rezultataiKraunami ? (
                             <p>Ieškoma mokytojų...</p>
                         ) : mokytojai.length === 0 ? (
-                            <p>Mokytojų nerasta.</p>
+                            <p>
+                                {arVykdomaPaieska
+                                    ? "Pagal šią paiešką mokytojų nerasta."
+                                    : "Kol kas nėra mokytojų, kuriuos būtų galima parodyti."}
+                            </p>
                         ) : (
                             mokytojai.map((mokytojas) => (
                                 <div
@@ -181,7 +213,7 @@ function Search() {
                                 >
                                     <div className="teacher-search-info">
                                         <div className="teacher-avatar">
-                                            {mokytojas.vardas.charAt(0)}
+                                            {mokytojas.vardas.charAt(0).toUpperCase()}
                                         </div>
 
                                         <div>
@@ -190,7 +222,8 @@ function Search() {
                                                 className="teacher-profile-link"
                                             >
                                                 <h4>
-                                                    {mokytojas.vardas} {mokytojas.pavarde}
+                                                    {mokytojas.vardas}{" "}
+                                                    {mokytojas.pavarde}
                                                 </h4>
                                             </Link>
 
@@ -223,7 +256,7 @@ function Search() {
             </main>
 
             <footer className="footer">
-                <Link to="/" className="logo">
+                <Link to="/student" className="logo">
                     Šaltinis<span>.</span>
                 </Link>
 

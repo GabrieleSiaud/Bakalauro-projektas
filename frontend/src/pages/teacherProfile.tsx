@@ -185,7 +185,7 @@ function TeacherProfile() {
                         className="menu-link"
                         style={{ fontWeight: "bold", color: "#8E3EE6" }}
                     >
-                        Paieška
+                        Mokytojai
                     </Link>
 
                     <Link to="/profile" className="menu-link">
@@ -209,8 +209,6 @@ function TeacherProfile() {
                             <div className="profile-name">
                                 <h1>{vardas} {pavarde}</h1>
                             </div>
-
-                            <p>Mokytojas</p>
 
                             <button
                                 className={
