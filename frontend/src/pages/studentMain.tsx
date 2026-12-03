@@ -74,16 +74,20 @@ function StudentMain() {
                         Pagrindinis
                     </Link>
 
-                    <Link to="/theoryRead" className="menu-link">
+                    <Link to="/theoryRead" className="menu-link" style={{ fontWeight: "bold" }}>
                         Teorinė medžiaga
                     </Link>
 
-                    <Link to="/testRead" className="menu-link">
+                    <Link to="/testRead" className="menu-link" style={{ fontWeight: "bold" }}>
                         Testai
                     </Link>
 
                     <Link to="/progress" className="menu-link">
                         Pažangos stebėjimas
+                    </Link>
+
+                    <Link to="/search" className="menu-link">
+                        Mokytojai
                     </Link>
 
                     <Link to="/profile" className="menu-link">

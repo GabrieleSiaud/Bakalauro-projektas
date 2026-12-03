@@ -344,7 +344,41 @@
     line-height: 1.5;
 }
 
+/* Teorijos skaitymo puslapis */
 
+.theory-reading-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+    font-size: 17px;
+    margin-top: 30px;
+    min-height: 300px;
+}
+
+.theory-complete {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    padding: 25px 0;
+    border-top: 1px solid #e8e4ef;
+}
+
+.theory-complete button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.theory-back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #7564e8;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.theory-back:hover {
+    text-decoration: underline;
+}
 /* MOBILIOJI VERSIJA */
 
 @media (max-width: 768px) {

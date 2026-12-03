@@ -18,9 +18,6 @@ function TheoryRead() {
     const { naudotojas, kraunama } = useNaudotojas();
 
     const [teorijos, setTeorijos] = useState<TheoryItem[]>([]);
-    const [pasirinktaTeorija, setPasirinktaTeorija] =
-        useState<TheoryItem | null>(null);
-
     const [turinysKraunamas, setTurinysKraunamas] = useState(true);
     const [klaida, setKlaida] = useState("");
     const [pasirinktasDalykas, setPasirinktasDalykas] =
@@ -59,27 +56,6 @@ function TheoryRead() {
         }
     }, [naudotojas]);
 
-    // Pažymima, kad mokinys perskaitė teoriją.
-    const pazymetiTeorijaPerskaityta = async (teorijosID: number) => {
-        try {
-            const response = await fetch(
-                `/api/theories/${teorijosID}/read`,
-                {
-                    method: "POST",
-                    credentials: "include",
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error(`Serverio klaida: ${response.status}`);
-            }
-
-            console.log("Teorijos peržiūra sėkmingai užskaityta.");
-        } catch (error) {
-            console.error("TEORIJOS PERŽIŪROS KLAIDA:", error);
-        }
-    };
-
     // Galimi dalykų filtrai.
     const dalykai = [
         "Visi",
@@ -91,6 +67,7 @@ function TheoryRead() {
         "Biologija",
         "Fizika",
         "Chemija",
+        "Kitas",
     ];
 
     // Filtruojama teorinė medžiaga pagal dalyką.
@@ -100,7 +77,6 @@ function TheoryRead() {
             teorija.dalykas === pasirinktasDalykas
     );
 
-    // Laukiama naudotojo informacijos.
     if (kraunama || !naudotojas) {
         return <p>Įkeliama profilio informacija...</p>;
     }
@@ -139,6 +115,10 @@ function TheoryRead() {
                         Pažangos stebėjimas
                     </Link>
 
+                    <Link to="/search" className="menu-link">
+                        Mokytojai
+                    </Link>
+
                     <Link to="/profile" className="menu-link">
                         Profilis
                     </Link>
@@ -149,102 +129,67 @@ function TheoryRead() {
                 </aside>
 
                 <section className="theory-container">
-                    {pasirinktaTeorija ? (
-                        <div className="theory-full">
+                    <h1 className="read-title">
+                        Teorinė medžiaga
+                    </h1>
+
+                    <div className="theory-filters">
+                        <span>Filtruoti pagal dalyką:</span>
+
+                        {dalykai.map((dalykas) => (
                             <button
-                                className="theory-back"
-                                onClick={() => setPasirinktaTeorija(null)}
+                                key={dalykas}
+                                className={`theory-filter-button ${
+                                    pasirinktasDalykas === dalykas
+                                        ? "active"
+                                        : ""
+                                }`}
+                                onClick={() =>
+                                    setPasirinktasDalykas(dalykas)
+                                }
                             >
-                                ← Grįžti prie teorinės medžiagos
+                                {dalykas}
                             </button>
+                        ))}
+                    </div>
 
-                            <h1 className="read-title">
-                                {pasirinktaTeorija.pavadinimas}
-                            </h1>
-
-                            <p className="theory-author">
-                                Mokytojas: {pasirinktaTeorija.vardas}{" "}
-                                {pasirinktaTeorija.pavarde}
-                            </p>
-
-                            <div className="theory-content">
-                                {pasirinktaTeorija.turinys}
-                            </div>
-                        </div>
+                    {turinysKraunamas ? (
+                        <p>Įkeliama teorinė medžiaga...</p>
+                    ) : klaida ? (
+                        <p className="theory-error">{klaida}</p>
+                    ) : filtruotosTeorijos.length === 0 ? (
+                        <p>
+                            {pasirinktasDalykas === "Visi"
+                                ? "Teorinės medžiagos dar nėra."
+                                : "Šiam dalykui teorinės medžiagos dar nėra."}
+                        </p>
                     ) : (
-                        <>
-                            <h1 className="read-title">
-                                Teorinė medžiaga
-                            </h1>
+                        <div className="theory-list">
+                            {filtruotosTeorijos.map((teorija) => (
+                                <div
+                                    className="theory-card"
+                                    key={teorija.id}
+                                >
+                                    <div className="theory-content">
+                                        <span>{teorija.dalykas}</span>
 
-                            <div className="theory-filters">
-                                <span>Filtruoti pagal dalyką:</span>
+                                        <h2>{teorija.pavadinimas}</h2>
 
-                                {dalykai.map((dalykas) => (
-                                    <button
-                                        key={dalykas}
-                                        className={`theory-filter-button ${
-                                            pasirinktasDalykas === dalykas
-                                                ? "active"
-                                                : ""
-                                        }`}
-                                        onClick={() =>
-                                            setPasirinktasDalykas(dalykas)
-                                        }
-                                    >
-                                        {dalykas}
-                                    </button>
-                                ))}
-                            </div>
+                                        <p>
+                                            Mokytojas: {teorija.vardas}{" "}
+                                            {teorija.pavarde}
+                                        </p>
 
-                            {turinysKraunamas ? (
-                                <p>Įkeliama teorinė medžiaga...</p>
-                            ) : klaida ? (
-                                <p className="theory-error">{klaida}</p>
-                            ) : filtruotosTeorijos.length === 0 ? (
-                                <p>
-                                    {pasirinktasDalykas === "Visi"
-                                        ? "Teorinės medžiagos dar nėra."
-                                        : "Šiam dalykui teorinės medžiagos dar nėra."}
-                                </p>
-                            ) : (
-                                <div className="theory-list">
-                                    {filtruotosTeorijos.map((teorija) => (
-                                        <div
-                                            className="theory-card"
-                                            key={teorija.id}
+                                        <Link
+                                            to={`/theory/${teorija.id}`}
+                                            className="theory-filter-button active"
                                         >
-                                            <div className="theory-content">
-                                                <span>
-                                                    {teorija.dalykas}
-                                                </span>
-
-                                                <h2>
-                                                    {teorija.pavadinimas}
-                                                </h2>
-
-                                                <p>
-                                                    Mokytojas: {teorija.vardas}{" "}
-                                                    {teorija.pavarde}
-                                                </p>
-
-                                                <button
-                                                    className="theory-filter-button active"
-                                                    onClick={() => {
-                                                        setPasirinktaTeorija(teorija);
-                                                        pazymetiTeorijaPerskaityta(
-                                                            teorija.id
-                                                        );
-                                                    }}
-                                                >
-                                                    Skaityti teoriją →
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
+                                            Skaityti teoriją →
+                                        </Link>
+                                    </div>
                                 </div>
-                            )}
-                        </>
+                            ))}
+                        </div>
                     )}
                 </section>
             </main>

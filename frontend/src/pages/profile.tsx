@@ -169,6 +169,10 @@ function Profile() {
                             Pažangos stebėjimas
                         </Link>
 
+                        <Link to="/search" className="menu-link">
+                            Mokytojai
+                        </Link>
+
                         <Link to="/profile" className="menu-link" style={{ fontWeight: "bold", color: "#8E3EE6" }}>
                             Profilis
                         </Link>

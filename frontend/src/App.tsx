@@ -11,6 +11,10 @@ import TestCreate from "./pages/testCreate.tsx";
 import TheoryRead from "./pages/theoryRead.tsx";
 import TestRead from "./pages/testRead.tsx";
 import Progress from "./pages/progress.tsx";
+import Search from "./pages/search.tsx";
+import TeacherProfile from "./pages/teacherProfile.tsx";
+import Theory from "./pages/theory.tsx";
+import Test from "./pages/test.tsx";
 
 function App() {
     return (
@@ -26,6 +30,10 @@ function App() {
                 <Route path="/theoryRead" element={<TheoryRead  />} />
                 <Route path="/testRead" element={<TestRead  />} />
                 <Route path="/progress" element={<Progress />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/teacherProfile/:id" element={<TeacherProfile />} />
+                <Route path="/theory/:id" element={<Theory />} />
+                <Route path="/test/:id" element={<Test />} />
             </Routes>
     );
 }

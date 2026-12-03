@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useNaudotojas } from "../hooks/useNaudotojas.tsx";
 import "../styles/App.css";
 import "../styles/read.css";
 
@@ -13,38 +14,21 @@ interface Testas {
     pavarde: string;
 }
 
-interface Klausimas {
-    id: number;
-    klausimas: string;
-    avariantas: string;
-    bvariantas: string;
-    cvariantas: string;
-    dvariantas: string;
-    taskai: number;
-}
-
-interface Rezultatas {
-    surinkti_taskai: number;
-    max_taskai: number;
-    statusas: string;
-}
-
 function TestRead() {
+    const { naudotojas, kraunama: profilioKraunama } = useNaudotojas();
+
     const [testai, setTestai] = useState<Testas[]>([]);
     const [pasirinktasDalykas, setPasirinktasDalykas] = useState("Visi");
-    const [pasirinktasTestas, setPasirinktasTestas] = useState<Testas | null>(null);
-    const [klausimai, setKlausimai] = useState<Klausimas[]>([]);
-    const [atsakymai, setAtsakymai] = useState<Record<number, string>>({});
-    const [rezultatas, setRezultatas] = useState<Rezultatas | null>(null);
 
     const [kraunama, setKraunama] = useState(true);
     const [klaida, setKlaida] = useState("");
-    const [pateikiama, setPateikiama] = useState(false);
 
+    // Gaunami visi testai.
     useEffect(() => {
         const gautiTestus = async () => {
             try {
-                const response = await fetch("http://localhost:8080/api/tests", {
+                const response = await fetch("/api/tests", {
+                    method: "GET",
                     credentials: "include",
                 });
 
@@ -55,17 +39,24 @@ function TestRead() {
                 const data: Testas[] = await response.json();
                 setTestai(data || []);
             } catch (error) {
+                console.error("TESTŲ GAVIMO KLAIDA:", error);
+
                 setKlaida(
-                    error instanceof Error ? error.message : "Įvyko klaida."
+                    error instanceof Error
+                        ? error.message
+                        : "Įvyko klaida."
                 );
             } finally {
                 setKraunama(false);
             }
         };
 
-        gautiTestus();
-    }, []);
+        if (naudotojas) {
+            gautiTestus();
+        }
+    }, [naudotojas]);
 
+    // Galimi dalykų filtrai.
     const dalykai = [
         "Visi",
         "Matematika",
@@ -75,102 +66,20 @@ function TestRead() {
         "Istorija",
         "Biologija",
         "Fizika",
-        "Chemija"
+        "Chemija",
+        "Kitas",
     ];
 
-    const filtruotiTestai = testai.filter((testas) =>
-        pasirinktasDalykas === "Visi" ||
-        testas.dalykas === pasirinktasDalykas
+    // Filtruojami testai pagal dalyką.
+    const filtruotiTestai = testai.filter(
+        (testas) =>
+            pasirinktasDalykas === "Visi" ||
+            testas.dalykas === pasirinktasDalykas
     );
 
-    const atidarytiTesta = async (testas: Testas) => {
-        setKlaida("");
-        setRezultatas(null);
-        setAtsakymai({});
-        setKlausimai([]);
-        setPasirinktasTestas(testas);
-
-        try {
-            const response = await fetch(
-                `http://localhost:8080/api/tests/${testas.id}`,
-                {
-                    credentials: "include",
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error("Nepavyko gauti testo klausimų.");
-            }
-
-            const data = await response.json();
-            setKlausimai(data.klausimai || []);
-        } catch (error) {
-            setKlaida(
-                error instanceof Error ? error.message : "Įvyko klaida."
-            );
-        }
-    };
-
-    const pasirinktiAtsakyma = (klausimoId: number, variantas: string) => {
-        setAtsakymai((ankstesni) => ({
-            ...ankstesni,
-            [klausimoId]: variantas,
-        }));
-    };
-
-    const pateiktiTesta = async () => {
-        if (!pasirinktasTestas) return;
-
-        if (Object.keys(atsakymai).length !== klausimai.length) {
-            setKlaida("Atsakykite į visus klausimus prieš pateikdami testą.");
-            return;
-        }
-
-        setPateikiama(true);
-        setKlaida("");
-
-        try {
-            const response = await fetch(
-                `http://localhost:8080/api/tests/${pasirinktasTestas.id}/submit`,
-                {
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        atsakymai: Object.entries(atsakymai).map(
-                            ([klausimoId, variantas]) => ({
-                                klausimo_id: Number(klausimoId),
-                                variantas,
-                            })
-                        ),
-                    }),
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error("Nepavyko pateikti testo.");
-            }
-
-            const data: Rezultatas = await response.json();
-            setRezultatas(data);
-        } catch (error) {
-            setKlaida(
-                error instanceof Error ? error.message : "Įvyko klaida."
-            );
-        } finally {
-            setPateikiama(false);
-        }
-    };
-
-    const griztiPrieTestu = () => {
-        setPasirinktasTestas(null);
-        setKlausimai([]);
-        setAtsakymai({});
-        setRezultatas(null);
-        setKlaida("");
-    };
+    if (profilioKraunama || !naudotojas) {
+        return <p>Įkeliama profilio informacija...</p>;
+    }
 
     return (
         <>
@@ -178,6 +87,10 @@ function TestRead() {
                 <Link to="/" className="logo">
                     Šaltinis<span>.</span>
                 </Link>
+
+                <p className="greetings">
+                    Sveiki sugrįžę, {naudotojas.vardas}!
+                </p>
             </header>
 
             <main className="dashboard">
@@ -202,6 +115,10 @@ function TestRead() {
                         Pažangos stebėjimas
                     </Link>
 
+                    <Link to="/search" className="menu-link">
+                        Mokytojai
+                    </Link>
+
                     <Link to="/profile" className="menu-link">
                         Profilis
                     </Link>
@@ -212,186 +129,70 @@ function TestRead() {
                 </aside>
 
                 <section className="theory-container">
-                    {!pasirinktasTestas ? (
-                        <>
-                            <h1>Testai</h1>
+                    <h1 className="read-title">Testai</h1>
 
-                            <div className="theory-filters">
-                                <span>Filtruoti pagal dalyką:</span>
+                    <div className="theory-filters">
+                        <span>Filtruoti pagal dalyką:</span>
 
-                                {dalykai.map((dalykas) => (
-                                    <button
-                                        key={dalykas}
-                                        className={`theory-filter-button ${
-                                            pasirinktasDalykas === dalykas
-                                                ? "active"
-                                                : ""
-                                        }`}
-                                        onClick={() =>
-                                            setPasirinktasDalykas(dalykas)
-                                        }
-                                    >
-                                        {dalykas}
-                                    </button>
-                                ))}
-                            </div>
-
-                            {kraunama ? (
-                                <p>Kraunami testai...</p>
-                            ) : klaida ? (
-                                <p className="theory-error">{klaida}</p>
-                            ) : filtruotiTestai.length === 0 ? (
-                                <p>Testų nėra.</p>
-                            ) : (
-                                <div className="theory-list">
-                                    {filtruotiTestai.map((testas) => (
-                                        <div
-                                            className="theory-card"
-                                            key={testas.id}
-                                        >
-                                            <div className="theory-content">
-                                                <span>{testas.dalykas}</span>
-
-                                                <h2>{testas.pavadinimas}</h2>
-
-                                                <p>
-                                                    {testas.aprasymas ||
-                                                        "Testo aprašymas nepateiktas."}
-                                                </p>
-
-                                                <p>
-                                                    Mokytojas: {testas.vardas}{" "}
-                                                    {testas.pavarde}
-                                                </p>
-
-                                                <button
-                                                    className="theory-filter-button active"
-                                                    onClick={() =>
-                                                        atidarytiTesta(testas)
-                                                    }
-                                                >
-                                                    Atlikti testą
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <>
+                        {dalykai.map((dalykas) => (
                             <button
-                                className="theory-back"
-                                onClick={griztiPrieTestu}
+                                key={dalykas}
+                                className={`theory-filter-button ${
+                                    pasirinktasDalykas === dalykas
+                                        ? "active"
+                                        : ""
+                                }`}
+                                onClick={() =>
+                                    setPasirinktasDalykas(dalykas)
+                                }
                             >
-                                ← Grįžti prie testų
+                                {dalykas}
                             </button>
+                        ))}
+                    </div>
 
-                            <h1>{pasirinktasTestas.pavadinimas}</h1>
-                            <p>{pasirinktasTestas.aprasymas}</p>
+                    {kraunama ? (
+                        <p>Kraunami testai...</p>
+                    ) : klaida ? (
+                        <p className="theory-error">{klaida}</p>
+                    ) : filtruotiTestai.length === 0 ? (
+                        <p>
+                            {pasirinktasDalykas === "Visi"
+                                ? "Testų dar nėra."
+                                : "Šiam dalykui testų dar nėra."}
+                        </p>
+                    ) : (
+                        <div className="theory-list">
+                            {filtruotiTestai.map((testas) => (
+                                <div
+                                    className="theory-card"
+                                    key={testas.id}
+                                >
+                                    <div className="theory-content">
+                                        <span>{testas.dalykas}</span>
 
-                            {klaida && (
-                                <p className="theory-error">{klaida}</p>
-                            )}
+                                        <h2>{testas.pavadinimas}</h2>
 
-                            {rezultatas ? (
-                                <div className="theory-content">
-                                    <h2>Testas atliktas!</h2>
+                                        <p>
+                                            {testas.aprasymas ||
+                                                "Testo aprašymas nepateiktas."}
+                                        </p>
 
-                                    <h3>
-                                        Surinkote: {rezultatas.surinkti_taskai}{" "}
-                                        iš {rezultatas.max_taskai} taškų
-                                    </h3>
+                                        <p>
+                                            Mokytojas: {testas.vardas}{" "}
+                                            {testas.pavarde}
+                                        </p>
 
-                                    <p>
-                                        Rezultatas:{" "}
-                                        {rezultatas.max_taskai > 0
-                                            ? Math.round(
-                                                rezultatas.surinkti_taskai /
-                                                rezultatas.max_taskai * 100
-                                            )
-                                            : 0}
-                                        %
-                                    </p>
-
-                                    <p>
-                                        Statusas: {rezultatas.statusas}
-                                    </p>
-
-                                    <button
-                                        className="theory-filter-button active"
-                                        onClick={griztiPrieTestu}
-                                    >
-                                        Grįžti prie testų
-                                    </button>
-                                </div>
-                            ) : klausimai.length === 0 ? (
-                                <p>Testas neturi klausimų arba jie kraunami.</p>
-                            ) : (
-                                <>
-                                    {klausimai.map((klausimas, index) => (
-                                        <div
-                                            className="test-question"
-                                            key={klausimas.id}
+                                        <Link
+                                            to={`/test/${testas.id}`}
+                                            className="theory-filter-button active"
                                         >
-                                            <h3>
-                                                {index + 1}. {klausimas.klausimas}
-                                            </h3>
-
-                                            <div className="test-answer">
-                                                {[
-                                                    {
-                                                        raide: "A",
-                                                        tekstas: klausimas.avariantas,
-                                                    },
-                                                    {
-                                                        raide: "B",
-                                                        tekstas: klausimas.bvariantas,
-                                                    },
-                                                    {
-                                                        raide: "C",
-                                                        tekstas: klausimas.cvariantas,
-                                                    },
-                                                    {
-                                                        raide: "D",
-                                                        tekstas: klausimas.dvariantas,
-                                                    },
-                                                ].map((variantas) => (
-                                                    <label key={variantas.raide}>
-                                                        <input
-                                                            type="radio"
-                                                            name={`klausimas-${klausimas.id}`}
-                                                            value={variantas.raide}
-                                                            checked={
-                                                                atsakymai[klausimas.id] === variantas.raide
-                                                            }
-                                                            onChange={() =>
-                                                                pasirinktiAtsakyma(
-                                                                    klausimas.id,
-                                                                    variantas.raide
-                                                                )
-                                                            }
-                                                        />
-
-                                                        {variantas.raide}. {variantas.tekstas}
-                                                    </label>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    ))}
-
-                                    <button
-                                        className="theory-filter-button active"
-                                        onClick={pateiktiTesta}
-                                        disabled={pateikiama}
-                                    >
-                                        {pateikiama
-                                            ? "Pateikiama..."
-                                            : "Pateikti testą"}
-                                    </button>
-                                </>
-                            )}
-                        </>
+                                            Atlikti testą →
+                                        </Link>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     )}
                 </section>
             </main>

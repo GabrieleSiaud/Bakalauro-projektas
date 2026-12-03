@@ -123,16 +123,20 @@ function Progress() {
                     Pagrindinis
                 </Link>
 
-                <Link to="/theoryRead" className="menu-link">
+                <Link to="/theoryRead" className="menu-link" style={{ fontWeight: "bold" }}>
                     Teorinė medžiaga
                 </Link>
 
-                <Link to="/testRead" className="menu-link">
+                <Link to="/testRead" className="menu-link" style={{ fontWeight: "bold" }}>
                     Testai
                 </Link>
 
                 <Link to="/progress" className="menu-link" style={{ fontWeight: "bold", color: "#8E3EE6" }}>
                     Pažangos stebėjimas
+                </Link>
+
+                <Link to="/search" className="menu-link">
+                    Mokytojai
                 </Link>
 
                 <Link to="/profile" className="menu-link">
@@ -186,9 +190,6 @@ function Progress() {
 
                     <section className="progress-section">
                         <h2>Mokymosi statistika</h2>
-                        <p className="progress-description">
-                            Tavo mokymosi veiklos apžvalga.
-                        </p>
 
                         <div className="progress-info">
                             <div className="progress-info-heading">
@@ -257,9 +258,6 @@ function Progress() {
 
                     <section className="progress-section">
                         <h2>Atsakymų statistika</h2>
-                        <p className="progress-description">
-                            Tavo atsakymų tikslumas atliktuose testuose.
-                        </p>
 
                         <div className="answers-stat">
                             <div className="answers-stat-item">
@@ -297,9 +295,6 @@ function Progress() {
 
                 <section className="progress-section subject-progress">
                     <h2>Pažanga pagal dalykus</h2>
-                    <p className="progress-description">
-                        Palygink savo rezultatus skirtinguose mokomuosiuose dalykuose.
-                    </p>
 
                     {statistika.dalykai.length === 0 ? (
                         <p className="progress-empty">
@@ -350,9 +345,6 @@ function Progress() {
 
                 <section className="progress-section recent-progress">
                     <h2>Paskutiniai atlikti testai</h2>
-                    <p className="progress-description">
-                        Peržiūrėk savo paskutinių bandymų rezultatus.
-                    </p>
 
                     {statistika.paskutiniaiTestai.length === 0 ? (
                         <p className="progress-empty">
@@ -403,12 +395,12 @@ function Progress() {
             </div>
         </main>
     <footer className="footer">
-        <Link to="/" className="logo">
-            Šaltinis<span>.</span>
-        </Link>
+            <Link to="/" className="logo">
+                Šaltinis<span>.</span>
+            </Link>
 
-        <p>© 2026 Šaltinis. Mokykis ir siek daugiau.</p>
-    </footer>
+            <p>© 2026 Šaltinis. Mokykis ir siek daugiau.</p>
+        </footer>
         </>
     );
 }

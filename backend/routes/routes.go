@@ -21,5 +21,11 @@ func SetupRoutes(h *handlers.Handler) *chi.Mux {
 	r.Post("/api/tests/{id}/submit", h.SubmitTest)
 	r.Get("/api/progress", h.GetProgress)
 	r.Post("/api/theories/{id}/read", h.MarkTheoryRead)
+	r.Get("/api/teacherResults", h.GetTeacherResults)
+	r.Get("/api/teachers", h.SearchTeachers)
+	r.Post("/api/teachers/{id}/follow", h.FollowTeacher)
+	r.Delete("/api/teachers/{id}/follow", h.UnfollowTeacher)
+	r.Get("/api/teachers/{id}", h.GetTeacherProfile)
+
 	return r
 }
