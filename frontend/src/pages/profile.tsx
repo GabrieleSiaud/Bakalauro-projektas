@@ -324,25 +324,7 @@ function Profile() {
                             </div>
                         </section>
                     ) : (
-                        <section className="profile-card">
-                            <h2>Mano mokymosi veikla</h2>
-
-                            <div className="profile-post">
-                                <h3>📊 Testų rezultatai</h3>
-                                <p>
-                                    Čia bus rodomi tavo atliktų
-                                    testų rezultatai.
-                                </p>
-                            </div>
-
-                            <div className="profile-post">
-                                <h3>🏆 Mano pasiekimai</h3>
-                                <p>
-                                    Čia bus rodoma tavo mokymosi
-                                    pažanga ir pasiekimai.
-                                </p>
-                            </div>
-                        </section>
+                        <></>
                     )}
 
                 </div>
