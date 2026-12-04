@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { QRCodeCanvas } from "qrcode.react";
 import "../styles/App.css";
 import "../styles/profile.css";
 import "../styles/user.css";
@@ -39,11 +41,21 @@ const mutedStyle = {
 };
 
 function Profile() {
+    const navigate = useNavigate();
+
     const { naudotojas, kraunama, klaida } = useNaudotojas();
+
+    const [qrRodyti, setQrRodyti] = useState(false);
+
+    const mokytojoNuoroda = naudotojas?.id
+        ? `${window.location.origin}/teacher-profile/${naudotojas.id}`
+        : "";
+
     const [turinys, setTurinys] = useState<MokytojoTurinys>({
         teorijos: [],
         testai: []
     });
+
     const [turinysKraunamas, setTurinysKraunamas] = useState(false);
     const [turinioKlaida, setTurinioKlaida] = useState("");
 
@@ -199,9 +211,51 @@ function Profile() {
 
                             <div className="profile-qr">
                                 {mokytojas ? (
-                                    <img src="qr-code.png" alt="QR kodas" className="sideimg"></img>
+                                    <div className="qr-container">
+                                        {!qrRodyti ? (
+                                            <button
+                                                className="qr-button"
+                                                onClick={() => setQrRodyti(true)}
+                                                title="Sukurti QR kodą"
+                                            >
+                                                <img
+                                                    src="/qr-code.png"
+                                                    alt="Sukurti QR kodą"
+                                                    className="sideimg"
+                                                />
+                                            </button>
+                                        ) : (
+                                            <div className="generated-qr">
+                                                <QRCodeCanvas
+                                                    value={mokytojoNuoroda}
+                                                    size={160}
+                                                    level="H"
+                                                    includeMargin
+                                                />
+
+                                                <p>Mano profilio QR kodas</p>
+
+                                                <button
+                                                    onClick={() => setQrRodyti(false)}
+                                                    className="qr-close"
+                                                >
+                                                    Uždaryti
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
                                 ) : (
-                                    <img src="scanner.png" alt="Skanavimas" className="sideimg"></img>
+                                    <button
+                                        className="qr-button"
+                                        onClick={() => navigate("/scan-qr")}
+                                        title="Skenuoti mokytojo QR kodą"
+                                    >
+                                        <img
+                                            src="/scanner.png"
+                                            alt="Skenuoti QR kodą"
+                                            className="sideimg"
+                                        />
+                                    </button>
                                 )}
                             </div>
                         </div>
@@ -263,9 +317,6 @@ function Profile() {
                                                 <div style={mutedStyle}>
                                                     {t.dalykas} · klausimų: {t.klausimu_skaicius}
                                                 </div>
-                                                {t.aprasymas && (
-                                                    <div>{t.aprasymas}</div>
-                                                )}
                                             </li>
                                         ))}
                                     </ul>

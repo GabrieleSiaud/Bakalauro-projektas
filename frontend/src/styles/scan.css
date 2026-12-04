@@ -1,0 +1,219 @@
+
+/* Pagrindinis puslapis */
+.scan-page {
+    min-height: calc(100vh - 150px);
+    padding: 35px 20px 55px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #f7f7fc;
+}
+
+/* Atgal mygtukas */
+.scan-page .back-button {
+    align-self: flex-start;
+    max-width: 1000px;
+    width: 100%;
+    margin: 0 auto 25px;
+    color: #7564e8;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.scan-page .back-button:hover {
+    color: #5544c5;
+}
+
+/* Pagrindinis skenavimo blokas */
+.scan-container {
+    width: 100%;
+    max-width: 450px;
+    padding: 35px 40px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px rgba(40, 30, 70, 0.08);
+    text-align: center;
+}
+
+.scan-container h1 {
+    margin: 0 0 12px;
+    color: #29263d;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.scan-container p {
+    max-width: 470px;
+    margin: 0 auto 28px;
+    color: #777487;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* QR skaitytuvo langas */
+#qr-reader {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 2px solid #e8e5fa !important;
+    border-radius: 14px;
+    background: #faf9ff;
+}
+
+/* Kameros vaizdas */
+#qr-reader video {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    height: auto !important;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+/* Skenavimo zona */
+#qr-reader__scan_region {
+    width: 100%;
+    min-height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Skenavimo zonos vaizdas */
+#qr-reader__scan_region img {
+    max-width: 100%;
+}
+
+/* Skenavimo zona ir QR rėmelis */
+#qr-reader__scan_region canvas {
+    max-width: 100%;
+}
+
+/* Kameros pasirinkimas */
+#qr-reader select {
+    max-width: 100%;
+    padding: 10px 12px;
+    margin: 10px 0;
+    border: 1px solid #ddd9f3;
+    border-radius: 8px;
+    background: white;
+    color: #38344c;
+    font-size: 14px;
+}
+
+/* Skenavimo mygtukai */
+#qr-reader button {
+    padding: 10px 18px;
+    margin: 8px 4px;
+    border: none;
+    border-radius: 8px;
+    background: #7564e8;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#qr-reader button:hover {
+    background: #5e4dce;
+}
+
+/* Nuorodos skaitytuvo viduje */
+#qr-reader a {
+    color: #7564e8;
+    text-decoration: none;
+}
+
+/* Footer */
+.scan-page + .footer {
+    margin-top: 0;
+}
+
+/* Planšetės */
+@media (max-width: 768px) {
+    .scan-page {
+        min-height: calc(100vh - 130px);
+        padding: 25px 18px 40px;
+    }
+
+    .scan-container {
+        max-width: 550px;
+        padding: 28px 25px;
+    }
+
+    .scan-container h1 {
+        font-size: 25px;
+    }
+
+    .scan-container p {
+        font-size: 15px;
+    }
+
+    #qr-reader {
+        max-width: 100%;
+    }
+}
+
+/* Mobilieji telefonai */
+@media (max-width: 480px) {
+    .scan-page {
+        padding: 18px 12px 30px;
+    }
+
+    .scan-page .back-button {
+        margin-bottom: 18px;
+        font-size: 14px;
+    }
+
+    .scan-container {
+        padding: 24px 14px;
+        border-radius: 14px;
+    }
+
+    .scan-container h1 {
+        font-size: 22px;
+    }
+
+    .scan-container p {
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    #qr-reader {
+        border-radius: 10px;
+    }
+
+    #qr-reader__scan_region {
+        min-height: 200px;
+    }
+
+    #qr-reader button {
+        max-width: 100%;
+        padding: 10px 13px;
+        font-size: 13px;
+    }
+
+    #qr-reader select {
+        width: 100%;
+    }
+}
+
+/* Labai maži ekranai */
+@media (max-width: 350px) {
+    .scan-container {
+        padding: 20px 10px;
+    }
+
+    .scan-container h1 {
+        font-size: 20px;
+    }
+
+    .scan-container p {
+        font-size: 13px;
+    }
+}

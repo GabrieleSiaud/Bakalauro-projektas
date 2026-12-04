@@ -15,6 +15,7 @@ import Search from "./pages/search.tsx";
 import TeacherProfile from "./pages/teacherProfile.tsx";
 import Theory from "./pages/theory.tsx";
 import Test from "./pages/test.tsx";
+import ScanQR from "./pages/scanQR.tsx";
 
 function App() {
     return (
@@ -34,6 +35,8 @@ function App() {
                 <Route path="/teacherProfile/:id" element={<TeacherProfile />} />
                 <Route path="/theory/:id" element={<Theory />} />
                 <Route path="/test/:id" element={<Test />} />
+                <Route path="/teacher-profile/:id" element={<TeacherProfile />} />
+                <Route path="/scan-qr" element={<ScanQR />} />
             </Routes>
     );
 }

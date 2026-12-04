@@ -135,7 +135,7 @@ function Search() {
                         className="menu-link"
                         style={{ fontWeight: "bold", color: "#8E3EE6" }}
                     >
-                        Paieška
+                        Mokytojai
                     </Link>
 
                     <Link to="/profile" className="menu-link">
